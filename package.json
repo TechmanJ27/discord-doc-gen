@@ -4,6 +4,9 @@
   "description": "Generate static HTML documentation for registered Discord slash commands",
   "type": "module",
   "main": "./dist/index.js",
+  "repository": { "type": "git"
+  , "url": "https://github.com/TechmanJ27/discord-doc-gen"
+  },
   "bin": {
     "discord-docs": "./dist/index.js"
   },
