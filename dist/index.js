@@ -13,6 +13,7 @@ import { hideBin } from "yargs/helpers";
 import 'dotenv/config';
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { ApplicationCommandOptionType } from "discord-api-types/v10";
 yargs(hideBin(process.argv))
     .scriptName('discord-docs')
     .usage('$0 <cmd> [args]')
@@ -136,15 +137,11 @@ ${defaultStyleBlock}${customStyleBlock}
 .footer-legal-notice-link:hover { color: #0b57d0; }
 .footer-legal-notice-link:active { color: #ff4500; }
 </style>
+<style>
+ul ul { padding-left: 32px; }
+</style>
 </head>
 <body>
-<div class="nav-div flex items-start">
-<nav class="nav-box sticky top-0 left-0 w-60 h-screen overflow-y-auto shrink-0 bg-white border-r border-slate-900 shadow-sm p-4">
-<menu class="flex flex-col gap-y-2">
-${commands.map((command) => `<li class="nav-item"><a href="#${command.id}" class="nav-link block w-full px-3 py-1.5 rounded-md bg-cyan-50 hover:bg-gray-600 hover:text-white border-2 border-b-gray-900 hover:border-b-mist-500 transition">${makeSafe(command.name.slice(0, 1).toUpperCase() + command.name.substring(1))}</a></li>`).join('')}
-</menu>
-</nav>
-</div>
 <main>
 ${commands.map((command) => emitCommand(command)).join('')}</main>
 <div style="text-align: center;">
@@ -169,15 +166,17 @@ function makeSafe(input) {
     return input;
 }
 function mapOptions(options) {
-    let optionsList = "";
-    optionsList += '<ul class="list-disc list-inside options-list">';
-    const lines = options.map((option) => { if ("options" in option) {
-        return mapOptions(option.options);
-    }
-    else {
-        return `<li class="options-list-item">${makeSafe(`${option.name} - ${option.description} (${(option.required ? "required" : "optional")})`)}</li>`;
-    } });
-    optionsList += lines.join("\n");
-    optionsList += '</ul>';
-    return optionsList;
+    const lines = options.map((option) => {
+        if (option.type === ApplicationCommandOptionType.Subcommand ||
+            option.type === ApplicationCommandOptionType.SubcommandGroup) {
+            const label = option.type === ApplicationCommandOptionType.Subcommand
+                ? 'subcommand'
+                : 'subcommand group';
+            const nested = option.options && option.options.length > 0 ? '\t' + mapOptions(option.options) : '';
+            return `<li class="options-list-item">${makeSafe(`${option.name} - ${option.description} (${label})`)}${nested}</li>`;
+        }
+        const reqLabel = option.required ? 'required' : 'optional';
+        return `<li class="options-list-item">${makeSafe(`${option.name} - ${option.description} (${reqLabel})`)}</li>`;
+    });
+    return `<ul class="list-disc list-inside options-list">\n${lines.join('\n')}\n</ul>`;
 }

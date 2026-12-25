@@ -2,11 +2,9 @@
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
 import 'dotenv/config';
-import {cpSync, existsSync, mkdirSync, readFileSync, writeFileSync} from "node:fs";
+import {cpSync, mkdirSync, readFileSync, writeFileSync} from "node:fs";
 import path from "node:path";
-import {RESTGetCurrentApplicationResult, APIApplicationCommand} from "discord-api-types/v10";
-import {APIApplicationCommandOptionResponse} from "discord-api-types/v9";
-import { copyFileSync } from 'node:fs';
+import {RESTGetCurrentApplicationResult, APIApplicationCommand, APIApplicationCommandOption, ApplicationCommandOptionType} from "discord-api-types/v10";
 
 type BaseArgs = {
   clientId: string;
@@ -159,6 +157,9 @@ ${defaultStyleBlock}${customStyleBlock}
 .footer-legal-notice-link:hover { color: #0b57d0; }
 .footer-legal-notice-link:active { color: #ff4500; }
 </style>
+<style>
+ul ul { padding-left: 32px; }
+</style>
 </head>
 <body>
 <main>
@@ -190,11 +191,23 @@ function makeSafe(input: string) {
   return input;
 }
 
-function mapOptions(options: APIApplicationCommandOptionResponse[]) {
-  let optionsList = "";
-  optionsList += '<ul class="list-disc list-inside options-list">';
-  const lines = options.map((option) => {if ("options" in option) {return mapOptions(option.options!);} else {return `<li class="options-list-item">${makeSafe(`${option.name} - ${option.description} (${(option.required ? "required" : "optional")})`)}</li>`}});
-  optionsList += lines.join("\n");
-  optionsList += '</ul>';
-  return optionsList;
+function mapOptions(options: APIApplicationCommandOption[]): string {
+  const lines = options.map((option) => {
+    if (
+        option.type === ApplicationCommandOptionType.Subcommand ||
+        option.type === ApplicationCommandOptionType.SubcommandGroup
+    ) {
+      const label =
+          option.type === ApplicationCommandOptionType.Subcommand
+              ? 'subcommand'
+              : 'subcommand group';
+      const nested = option.options && option.options.length > 0 ? '\t' + mapOptions(option.options) : '';
+      return `<li class="options-list-item">${makeSafe(`${option.name} - ${option.description} (${label})`)}${nested}</li>`;
+    }
+
+    const reqLabel = option.required ? 'required' : 'optional';
+    return `<li class="options-list-item">${makeSafe(`${option.name} - ${option.description} (${reqLabel})`)}</li>`;
+  });
+
+  return `<ul class="list-disc list-inside options-list">\n${lines.join('\n')}\n</ul>`;
 }
