@@ -15,11 +15,11 @@
   ],
   "scripts": {
     "build:js": "tsc",
-    "build:css": "tailwindcss -i ./public/input.css -o ./dist/default_style.css --minify",
+    "build:css": "tailwindcss -i src/input.css -o ./dist/default_style.css --minify",
     "build": "npm run build:js && npm run build:css",
     "prepare": "npm run build",
-    "link": "npm run build && npm link",
-    "regen": "npm run link && doc-gen gen"
+    "link": "npm link",
+    "regen": "npm run build && discord-docs gen"
   },
   "dependencies": {
     "dotenv": "^18.0.10",
