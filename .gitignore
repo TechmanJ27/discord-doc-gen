@@ -9,10 +9,6 @@ yarn-error.log*
 .pnp.js
 
 .vscode/*
-.idea/*
-.idea/discordDocGen.iml
-.idea/discord.xml
 .idea
 
 environment
-/.idea/

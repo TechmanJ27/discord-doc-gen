@@ -1,10 +1,33 @@
 {
-  "name": "${PROJECT_NAME}",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "name": "discord-doc-gen",
+  "version": "0.5.0",
+  "description": "Generate static HTML documentation for registered Discord slash commands",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "discord-docs": "./dist/index.js"
   },
-  "private": true
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build:js": "tsc",
+    "build:css": "tailwindcss -i ./public/input.css -o ./dist/default_style.css --minify",
+    "build": "npm run build:js && npm run build:css",
+    "prepare": "npm run build",
+    "link": "npm run build && npm link",
+    "regen": "npm run link && doc-gen gen"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "yargs": "^18.2.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/yargs": "^17.0.35",
+    "discord-api-types": "^0.38.65",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3"
+  }
 }
