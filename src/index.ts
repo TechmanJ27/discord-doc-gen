@@ -1,83 +1,103 @@
 #!/usr/bin/env node
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
-import { CommandData } from "./types";
 import 'dotenv/config';
-import { writeFileSync } from "node:fs";
+import {mkdirSync, readFileSync, writeFileSync} from "node:fs";
+import path from "node:path";
+import {RESTGetCurrentApplicationResult, APIApplicationCommand} from "discord-api-types/v10";
+import {APIApplicationCommandOptionResponse} from "discord-api-types/v9";
 
 type BaseArgs = {
-  client_id: string;
-  bot_token: string;
-  guild_id?: string;
+  clientId: string;
+  botToken: string;
+  guildId?: string;
 };
 
 yargs(hideBin(process.argv))
-    .scriptName('discord-docs')
-    .usage('$0 <cmd> [args]')
-    .env('DISCORD')
-    .option('client_id', {
-      alias: 'c',
-      type: 'string',
-      demandOption: "You must specify a client ID",
-      describe: 'Your client ID',
-      global: true
-    })
-    .option('bot_token', {
-      alias: 'token',
-      type: 'string',
-      demandOption: "You must specify a bot token",
-      describe: "Your bot's token",
-      global: true
-    })
-    .option('guild_id', {
-      alias: 'guild',
-      type: 'string',
-      describe: 'The guild ID, if the application is scoped to a specific guild',
-      global: true
-    })
-    .command(
-        'gen',
-        'Generate docs for all registered discord commands',
-        (y) => {
-          return y.option('style', {
-            alias: 's',
-            type: 'string',
-            describe: 'An optional CSS file to override the default CSS'
-          });
-        },
-        async (argv) => {
-          const commands = await getCommands(argv);
-          // TODO: Generate HTML Docs from the json
-        }
-    )
-    .command(
-        'fetch <filePath>',
-        "Fetch the json for a bot's commands and store in a file",
-        (y) => {
-          return y.positional('filePath', {
-            type: 'string',
-            demandOption: "You must specify a file to store the retrieved json",
-            describe: 'The file to store the retrieved json',
-          });
-        },
-        async (argv) => {
-          const commands = await getCommands(argv);
-          writeFileSync(argv.filePath, JSON.stringify(commands, null, 2));
-        }
-    )
-    .demandCommand(1, 'You must specify a command (gen or fetch)')
-    .help()
-    .parse();
+  .scriptName('discord-docs')
+  .usage('$0 <cmd> [args]')
+  .env('DISCORD')
+  .option('client-id', {
+    alias: ['client_id', 'client', 'bot-id', 'c'],
+    type: 'string',
+    demandOption: "You must specify a client ID",
+    describe: 'Your client ID',
+    global: true
+  })
+  .option('bot-token', {
+    alias: ['bot_token', 'token', 't'],
+    type: 'string',
+    demandOption: "You must specify a bot token",
+    describe: "Your bot's token",
+    global: true
+  })
+  .option('guild-id', {
+    alias: ['guild_id', 'guild', 'g'],
+    type: 'string',
+    describe: 'The guild ID, if the application is scoped to a specific guild',
+    global: true
+  })
+  .command(
+    'gen [folder]',
+    'Generate docs for all registered discord commands',
+    (y) => {
+      return y
+        .positional('folder', {
+          alias: 'f',
+          type: 'string',
+          describe: 'The folder to emit html to',
+          default: 'public'
+        })
+        .option('css', {
+          type: 'string',
+          describe: 'Path to a custom CSS file to inline into the generated HTML'
+        })
+        .option('default-css', {
+          alias: 'default_css',
+          type: 'boolean',
+          describe: 'Whether or not to use the default tailwind css file',
+          default: true
+        })
+      },
+    async (argv) => {
+      const commands = await getCommands(argv);
+      const name = (await getName(argv)).name;
+      const baseCss = argv.defaultCss ? readFileSync(path.join(import.meta.dirname, 'default_style.css'), 'utf8') : undefined;
+      const customCss = argv.css ? readFileSync(argv.css, 'utf8') : undefined;
 
-async function getCommands(argv: BaseArgs) {
-  let endpoint = `https://discord.com/api/v10/applications/${argv.client_id}`;
-  if (argv.guild_id) {
-    endpoint += `/guilds/${argv.guild_id}`;
+      const page = emitPage(name, commands, baseCss, customCss);
+      mkdirSync(argv.folder, { recursive: true });
+      writeFileSync(path.join(argv.folder, 'index.html'), page, 'utf8');
+    }
+  )
+  .command(
+    'fetch <filePath>',
+    "Fetch the json for a bot's commands and store in a file",
+    (y) => {
+      return y.positional('filePath', {
+        type: 'string',
+        demandOption: "You must specify a file to store the retrieved json",
+        describe: 'The file to store the retrieved json',
+      });
+    },
+    async (argv) => {
+      const commands = await getCommands(argv);
+      writeFileSync(argv.filePath, JSON.stringify(commands, null, 2));
+    }
+  )
+  .demandCommand(1, 'You must specify a command (gen or fetch)')
+  .help()
+  .parse();
+
+async function getCommands(argv: BaseArgs): Promise<APIApplicationCommand[]> {
+  let endpoint = `https://discord.com/api/v10/applications/${argv.clientId}`;
+  if (argv.guildId) {
+    endpoint += `/guilds/${argv.guildId}`;
   }
   endpoint += "/commands";
 
   const response = await fetch(endpoint, {
-    headers: { Authorization: `Bot ${argv.bot_token}` }
+    headers: { Authorization: `Bot ${argv.botToken}` }
   });
 
   if (!response.ok) {
@@ -87,19 +107,80 @@ async function getCommands(argv: BaseArgs) {
   return await response.json();
 }
 
-function emitCommand(data: CommandData) {
-  const rawData = data.toJSON();
-  let header = `<div class='command-card'>\n<h2>${rawData.name}</h2>\n`;
+async function getName(argv: BaseArgs) {
+  const response = await fetch(`https://discord.com/api/v10/applications/@me`, {
+    headers: { Authorization: `Bot ${argv.botToken}` }
+  });
 
-  let body = `<p>${rawData.description}</p>\n`;
-
-  let options = rawData.options;
-
-  let optionsField = "";
-
-  if (options && options.length) {
-    options.forEach((option) => {optionsField+=`${option.name} - ${option.description} (${option.required})`});
+  if (!response.ok) {
+    throw new Error(`Discord API error (${response.status}): ${await response.text()}`);
   }
 
-  return header + body + "</div>";
+  return await response.json() as RESTGetCurrentApplicationResult;
+}
+
+function sanitizeCss(css: string) {
+  return css.replace(/<\/style>/gi, '<\\/style>');
+}
+
+function emitPage(
+  username: string,
+  commands: APIApplicationCommand[],
+  baseCss?: string,
+  customCss?: string
+) {
+  const defaultStyleBlock = baseCss
+    ? `<style>\n${sanitizeCss(baseCss)}\n</style>`
+    : '';
+  const customStyleBlock = customCss
+    ? `<style>\n${sanitizeCss(customCss)}\n</style>`
+    : '';
+
+  return(
+`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>${makeSafe(username)}</title>
+${defaultStyleBlock}
+${customStyleBlock}
+</head>
+<body>
+<nav>
+<menu>
+</menu>
+</nav>
+<main>
+${commands.map((command) => emitCommand(command)).join('')}</main>
+</body>
+</html>`);
+}
+
+function emitCommand(command: APIApplicationCommand) {
+  let header = `<section id="${makeSafe(command.id)}" class="flex flex-col items-start justify-start shrink-0 p-6 w-10/12 h-auto bg-white rounded-xl shadow-md gap-y-4 m-10 ml-15 command-card">\n<h2 class="top-4 left-4 text-3xl command-title">${makeSafe(command.name.slice(0, 1).toUpperCase() + command.name.substring(1))}</h2>\n`;
+
+  let body = `<p class="mt-2 command-description">${makeSafe(command.description)}</p>\n`;
+
+  if (command.options && command.options.length) {
+    body += mapOptions(command.options);
+  }
+
+  return header + body + "</section>\n";
+}
+
+function makeSafe(input: string) {
+  input = input.replace(/&/g, "&amp;");
+  input = input.replace(/</g, "&lt;");
+  input = input.replace(/>/g, "&gt;");
+  input = input.replace(/"/g, "&quot;");
+  return input;
+}
+
+function mapOptions(options: APIApplicationCommandOptionResponse[]) {
+  let optionsList = "";
+  optionsList += '<ul class="list-disc list-inside options-list">';
+  const lines = options.map((option) => {if ("options" in option) {return mapOptions(option.options!);} else {return `<li class="options-list-item">${makeSafe(`${option.name} - ${option.description} (${(option.required ? "required" : "optional")})`)}</li>`}});
+  optionsList += lines.join("\n");
+  optionsList += '</ul>';
+  return optionsList;
 }
