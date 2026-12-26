@@ -15,6 +15,10 @@ inputs:
     description: 'Folder to output generated documentation'
     required: false
     default: 'docs'
+  header-injection:
+    description: 'Optional header injections'
+    required: false
+    default: ''
 
 runs:
   using: 'composite'
@@ -28,7 +32,7 @@ runs:
       shell: bash
       run: |
         npm --prefix "${{ github.action_path }}" install
-        node "${{ github.action_path }}/dist/index.js" gen -c="${{ inputs.bot-id }}" -t="${{ inputs.bot-token }}" -f="${{ inputs.output-folder }}"
+        node "${{ github.action_path }}/dist/index.js" gen -c="${{ inputs.bot-id }}" -t="${{ inputs.bot-token }}" -f="${{ inputs.output-folder }}" --header-injections="${{ inputs.header-injection }}"
 
     - name: Commit and push generated docs
       shell: bash
