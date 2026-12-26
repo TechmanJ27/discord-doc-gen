@@ -4,7 +4,7 @@ import { hideBin } from "yargs/helpers";
 import 'dotenv/config';
 import {cpSync, mkdirSync, readFileSync, writeFileSync} from "node:fs";
 import path from "node:path";
-import {RESTGetCurrentApplicationResult, APIApplicationCommand, APIApplicationCommandOption, ApplicationCommandOptionType} from "discord-api-types/v10";
+import type {RESTGetCurrentApplicationResult, APIApplicationCommand, APIApplicationCommandOption} from "discord-api-types/v10";
 
 type BaseArgs = {
   clientId: string;
@@ -194,14 +194,8 @@ function makeSafe(input: string) {
 
 function mapOptions(options: APIApplicationCommandOption[]): string {
   const lines = options.map((option) => {
-    if (
-        option.type === ApplicationCommandOptionType.Subcommand ||
-        option.type === ApplicationCommandOptionType.SubcommandGroup
-    ) {
-      const label =
-          option.type === ApplicationCommandOptionType.Subcommand
-              ? 'subcommand'
-              : 'subcommand group';
+    if ( option.type === 1 || option.type === 2 ) {
+      const label = option.type === 1 ? 'subcommand' : 'subcommand group';
       const nested = option.options && option.options.length > 0 ? '\t' + mapOptions(option.options) : '';
       return `<li class="options-list-item">${makeSafe(`${option.name} - ${option.description} (${label})`)}${nested}</li>`;
     }
