@@ -1,6 +1,6 @@
 {
   "name": "discord-doc-gen",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Generate static HTML sites documenting Discord bot slash commands from the Discord API",
   "type": "module",
   "main": "./dist/index.js",

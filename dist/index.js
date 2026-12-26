@@ -18,7 +18,7 @@ yargs(hideBin(process.argv))
     .usage('$0 <cmd> [args]')
     .env('DISCORD')
     .option('client-id', {
-    alias: ['client_id', 'client', 'bot-id', 'c'],
+    alias: ['client_id', 'client', 'bot-id', 'bot_id', 'id', 'c'],
     type: 'string',
     demandOption: "You must specify a client ID",
     describe: 'Your client ID',
