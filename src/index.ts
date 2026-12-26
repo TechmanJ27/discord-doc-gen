@@ -57,18 +57,19 @@ yargs(hideBin(process.argv))
           describe: 'Whether or not to use the default tailwind css file',
           default: true
         })
-        .option('header-injection', {
-          alias: 'header_injection',
+        .option('embed-link', {
+          alias: ['embed_link', 'e'],
           type: 'string',
-          describe: 'Extra tags to inject into the sites header',
+          describe: 'If set to a link, will generate a custom embed',
         })
       },
     async (argv) => {
       const commands = await getCommands(argv);
-      const name = (await getName(argv)).name;
+      const name = (await getBot(argv)).name;
+      const avatar = (await getBotUser(argv)).avatar;
       const baseCss = argv.defaultCss ? readFileSync(path.join(import.meta.dirname, 'default_style.css'), 'utf8') : undefined;
       const customCss = argv.css ? readFileSync(argv.css, 'utf8') : undefined;
-      const page = emitPage(name, commands, baseCss, customCss, argv.headerInjection);
+      const page = emitPage(name, commands, baseCss, customCss, argv.embedLink, [argv.clientId, avatar]);
       mkdirSync(argv.folder, { recursive: true });
       mkdirSync(path.join(argv.folder, 'assets'), { recursive: true });
       cpSync(path.join(import.meta.dirname, 'assets'), path.join(argv.folder, 'assets'), { recursive: true });
@@ -114,7 +115,7 @@ async function getCommands(argv: BaseArgs): Promise<APIApplicationCommand[]> {
   return await response.json();
 }
 
-async function getName(argv: BaseArgs) {
+async function getBot(argv: BaseArgs) {
   const response = await fetch(`https://discord.com/api/v10/applications/@me`, {
     headers: { Authorization: `Bot ${argv.botToken}` }
   });
@@ -126,6 +127,18 @@ async function getName(argv: BaseArgs) {
   return await response.json() as RESTGetCurrentApplicationResult;
 }
 
+async function getBotUser(argv: BaseArgs) {
+  const response = await fetch(`https://discord.com/api/v10/users/${argv.clientId}`, {
+    headers: { Authorization: `Bot ${argv.botToken}` }
+  });
+
+  if (!response.ok) {
+    throw new Error(`Discord API error (${response.status}): ${await response.text()}`);
+  }
+
+  return await response.json();
+}
+
 function sanitizeCss(css: string) {
   return css.replace(/<\/style>/gi, '<\\/style>');
 }
@@ -135,13 +148,22 @@ function emitPage(
   commands: APIApplicationCommand[],
   baseCss?: string,
   customCss?: string,
-  headerInjection?: string,
+  embedLink?: string,
+  avatarInfo?: [string, string],
 ) {
   const defaultStyleBlock = baseCss
     ? `<style>\n${sanitizeCss(baseCss)}\n</style>`
     : '';
   const customStyleBlock = customCss
     ? `\n<style>\n${sanitizeCss(customCss)}\n</style>`
+    : '';
+  const embedLinkBlock = embedLink && avatarInfo
+    ? `<meta property="og:type" content="website">
+<meta property="og:url" content="${makeSafe(embedLink)}">
+<meta property="og:title" content="${makeSafe(username)} Docs">
+<meta property="og:description" content="Documentation for the ${makeSafe(username)} Discord bot, made with Discord Doc Gen">
+<meta property="og:image" content="${makeSafe(`https://cdn.discordapp.com/avatars/${avatarInfo[0]}/${avatarInfo[1]}.png`)}">
+<meta name="theme-color" content="#fc90f0">`
     : '';
 
   return(
@@ -155,7 +177,7 @@ function emitPage(
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
 <link rel="manifest" href="site.webmanifest">
-${headerInjection ?? ''}
+${embedLinkBlock}
 <title>${makeSafe(username)}</title>
 ${defaultStyleBlock}${customStyleBlock}
 <!-- LEGAL NOTICE: THE BELOW STYLE BLOCK IS FOR THE LEGAL NOTICE INCLUDED AT THE BOTTOM OF THE SITE - IT MAY NOT BE TAMPERED WITH -->

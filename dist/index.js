@@ -54,13 +54,19 @@ yargs(hideBin(process.argv))
         type: 'boolean',
         describe: 'Whether or not to use the default tailwind css file',
         default: true
+    })
+        .option('embed-link', {
+        alias: ['embed_link', 'e'],
+        type: 'string',
+        describe: 'If set to a link, will generate a custom embed',
     });
 }, (argv) => __awaiter(void 0, void 0, void 0, function* () {
     const commands = yield getCommands(argv);
-    const name = (yield getName(argv)).name;
+    const name = (yield getBot(argv)).name;
+    const avatar = (yield getBotUser(argv)).avatar;
     const baseCss = argv.defaultCss ? readFileSync(path.join(import.meta.dirname, 'default_style.css'), 'utf8') : undefined;
     const customCss = argv.css ? readFileSync(argv.css, 'utf8') : undefined;
-    const page = emitPage(name, commands, baseCss, customCss);
+    const page = emitPage(name, commands, baseCss, customCss, argv.embedLink, [argv.clientId, avatar]);
     mkdirSync(argv.folder, { recursive: true });
     mkdirSync(path.join(argv.folder, 'assets'), { recursive: true });
     cpSync(path.join(import.meta.dirname, 'assets'), path.join(argv.folder, 'assets'), { recursive: true });
@@ -97,9 +103,20 @@ function getCommands(argv) {
         return yield response.json();
     });
 }
-function getName(argv) {
+function getBot(argv) {
     return __awaiter(this, void 0, void 0, function* () {
         const response = yield fetch(`https://discord.com/api/v10/applications/@me`, {
+            headers: { Authorization: `Bot ${argv.botToken}` }
+        });
+        if (!response.ok) {
+            throw new Error(`Discord API error (${response.status}): ${yield response.text()}`);
+        }
+        return yield response.json();
+    });
+}
+function getBotUser(argv) {
+    return __awaiter(this, void 0, void 0, function* () {
+        const response = yield fetch(`https://discord.com/api/v10/users/${argv.clientId}`, {
             headers: { Authorization: `Bot ${argv.botToken}` }
         });
         if (!response.ok) {
@@ -111,12 +128,20 @@ function getName(argv) {
 function sanitizeCss(css) {
     return css.replace(/<\/style>/gi, '<\\/style>');
 }
-function emitPage(username, commands, baseCss, customCss) {
+function emitPage(username, commands, baseCss, customCss, embedLink, avatarInfo) {
     const defaultStyleBlock = baseCss
         ? `<style>\n${sanitizeCss(baseCss)}\n</style>`
         : '';
     const customStyleBlock = customCss
         ? `\n<style>\n${sanitizeCss(customCss)}\n</style>`
+        : '';
+    const embedLinkBlock = embedLink && avatarInfo
+        ? `<meta property="og:type" content="website">
+<meta property="og:url" content="${makeSafe(embedLink)}">
+<meta property="og:title" content="${makeSafe(username)} Docs">
+<meta property="og:description" content="Documentation for the ${makeSafe(username)} Discord bot, made with Discord Doc Gen">
+<meta property="og:image" content="${makeSafe(`https://cdn.discordapp.com/avatars/${avatarInfo[0]}/${avatarInfo[1]}.png`)}">
+<meta name="theme-color" content="#fc90f0">`
         : '';
     return (`<!DOCTYPE html>
 <html lang="en">
@@ -128,6 +153,7 @@ function emitPage(username, commands, baseCss, customCss) {
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
 <link rel="manifest" href="site.webmanifest">
+${embedLinkBlock}
 <title>${makeSafe(username)}</title>
 ${defaultStyleBlock}${customStyleBlock}
 <!-- LEGAL NOTICE: THE BELOW STYLE BLOCK IS FOR THE LEGAL NOTICE INCLUDED AT THE BOTTOM OF THE SITE - IT MAY NOT BE TAMPERED WITH -->

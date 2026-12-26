@@ -15,10 +15,9 @@ inputs:
     description: 'Folder to output generated documentation'
     required: false
     default: 'docs'
-  header-injection:
-    description: 'Optional header injections'
+  embed-link:
+    description: 'If set to a link, will generate a custom embed'
     required: false
-    default: ''
 
 runs:
   using: 'composite'
@@ -32,7 +31,7 @@ runs:
       shell: bash
       run: |
         npm --prefix "${{ github.action_path }}" install --omit=dev
-        node "${{ github.action_path }}/dist/index.js" gen -c="${{ inputs.bot-id }}" -t="${{ inputs.bot-token }}" -f="${{ inputs.output-folder }}" --header-injection="${{ inputs.header-injection }}"
+        node "${{ github.action_path }}/dist/index.js" gen -c="${{ inputs.bot-id }}" -t="${{ inputs.bot-token }}" -f="${{ inputs.output-folder }}" -e="${{ inputs.embed-link }}"
 
     - name: Commit and push generated docs
       shell: bash
