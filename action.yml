@@ -31,8 +31,8 @@ runs:
     - name: Install and run Discord Doc Gen
       shell: bash
       run: |
-        npm --prefix "${{ github.action_path }}" install
-        node "${{ github.action_path }}/dist/index.js" gen -c="${{ inputs.bot-id }}" -t="${{ inputs.bot-token }}" -f="${{ inputs.output-folder }}" --header-injections="${{ inputs.header-injection }}"
+        npm --prefix "${{ github.action_path }}" install --omit=dev
+        node "${{ github.action_path }}/dist/index.js" gen -c="${{ inputs.bot-id }}" -t="${{ inputs.bot-token }}" -f="${{ inputs.output-folder }}" --header-injection="${{ inputs.header-injection }}"
 
     - name: Commit and push generated docs
       shell: bash
