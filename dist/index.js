@@ -154,7 +154,7 @@ function emitPage(username, commands, baseCss, customCss, embedLink, avatarInfo)
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
 <link rel="manifest" href="site.webmanifest">
 ${embedLinkBlock}
-<title>${makeSafe(username)}</title>
+<title>${makeSafe(username)} Docs</title>
 ${defaultStyleBlock}${customStyleBlock}
 <!-- LEGAL NOTICE: THE BELOW STYLE BLOCK IS FOR THE LEGAL NOTICE INCLUDED AT THE BOTTOM OF THE SITE - IT MAY NOT BE TAMPERED WITH -->
 <style>
