@@ -5,16 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
 ## [0.5.3] - 2026-12-27
 
 ### Added
 
-- [CHANGELOG.md](CHANGELOG.md)
-- [CONTRIBUTING.md](CONTRIBUTING.md)
-- [UPCOMING.md](UPCOMING.md)
+- Create a maintainable changelog in [CHANGELOG.md](CHANGELOG.md)
+- Added contributing guidelines in [CONTRIBUTING.md](CONTRIBUTING.md)
+- Started tracking planned features in [UPCOMING.md](UPCOMING.md)
 
 ### Changed
 
-- [README.md](README.md)
+- Updated [README.md](README.md), adding examples and more detailed information
+
+[Unreleased]: https://github.com/TechmanJ27/sillybilly/tree/main
+[0.5.3]: https://github.com/TechmanJ27/sillybilly/tree/main
