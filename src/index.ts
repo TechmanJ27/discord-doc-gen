@@ -57,13 +57,18 @@ yargs(hideBin(process.argv))
           describe: 'Whether or not to use the default tailwind css file',
           default: true
         })
+        .option('header-injection', {
+          alias: 'header_injection',
+          type: 'string',
+          describe: 'Extra tags to inject into the sites header',
+        })
       },
     async (argv) => {
       const commands = await getCommands(argv);
       const name = (await getName(argv)).name;
       const baseCss = argv.defaultCss ? readFileSync(path.join(import.meta.dirname, 'default_style.css'), 'utf8') : undefined;
       const customCss = argv.css ? readFileSync(argv.css, 'utf8') : undefined;
-      const page = emitPage(name, commands, baseCss, customCss);
+      const page = emitPage(name, commands, baseCss, customCss, argv.headerInjection);
       mkdirSync(argv.folder, { recursive: true });
       mkdirSync(path.join(argv.folder, 'assets'), { recursive: true });
       cpSync(path.join(import.meta.dirname, 'assets'), path.join(argv.folder, 'assets'), { recursive: true });
@@ -129,7 +134,8 @@ function emitPage(
   username: string,
   commands: APIApplicationCommand[],
   baseCss?: string,
-  customCss?: string
+  customCss?: string,
+  headerInjection?: string,
 ) {
   const defaultStyleBlock = baseCss
     ? `<style>\n${sanitizeCss(baseCss)}\n</style>`
@@ -149,6 +155,7 @@ function emitPage(
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
 <link rel="manifest" href="site.webmanifest">
+${headerInjection ?? ''}
 <title>${makeSafe(username)}</title>
 ${defaultStyleBlock}${customStyleBlock}
 <!-- LEGAL NOTICE: THE BELOW STYLE BLOCK IS FOR THE LEGAL NOTICE INCLUDED AT THE BOTTOM OF THE SITE - IT MAY NOT BE TAMPERED WITH -->
