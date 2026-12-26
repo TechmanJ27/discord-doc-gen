@@ -1,13 +1,29 @@
 {
   "name": "discord-doc-gen",
-  "version": "0.5.1",
-  "description": "Generate static HTML documentation for registered Discord slash commands",
+  "version": "0.5.2",
+  "description": "Generate static HTML sites documenting Discord bot slash commands from the Discord API",
   "type": "module",
   "main": "./dist/index.js",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/TechmanJ27/discord-doc-gen.git"
   },
+  "homepage": "https://github.com/TechmanJ27/discord-doc-gen/blob/main/README.md",
+  "license": "MIT",
+  "keywords": [
+    "discord",
+    "discord-bot",
+    "slash-commands",
+    "application-commands",
+    "documentation",
+    "doc-generator",
+    "static-site-generator",
+    "cli",
+    "discord-api",
+    "github-action",
+    "html-generator",
+    "html"
+  ],
   "bin": {
     "discord-docs": "dist/index.js"
   },

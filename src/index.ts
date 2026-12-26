@@ -17,7 +17,7 @@ yargs(hideBin(process.argv))
   .usage('$0 <cmd> [args]')
   .env('DISCORD')
   .option('client-id', {
-    alias: ['client_id', 'client', 'bot-id', 'c'],
+    alias: ['client_id', 'client', 'bot-id', 'bot_id', 'id', 'c'],
     type: 'string',
     demandOption: "You must specify a client ID",
     describe: 'Your client ID',
@@ -178,7 +178,7 @@ function emitPage(
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
 <link rel="manifest" href="site.webmanifest">
 ${embedLinkBlock}
-<title>${makeSafe(username)}</title>
+<title>${makeSafe(username)} Docs</title>
 ${defaultStyleBlock}${customStyleBlock}
 <!-- LEGAL NOTICE: THE BELOW STYLE BLOCK IS FOR THE LEGAL NOTICE INCLUDED AT THE BOTTOM OF THE SITE - IT MAY NOT BE TAMPERED WITH -->
 <style>
