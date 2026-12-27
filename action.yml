@@ -35,17 +35,22 @@ runs:
         OUTPUT_FOLDER: ${{ inputs.output-folder }}
         EMBED_LINK: ${{ inputs.embed-link }}
       run: |
-        npm --prefix "${{ github.action_path }}" ci --omit=dev
+        npm install -g discord-doc-gen
         ARGS=(-c="$BOT_ID" -t="$BOT_TOKEN" -f="$OUTPUT_FOLDER")
         if [ -n "$EMBED_LINK" ]; then
           ARGS+=(-e="$EMBED_LINK")
         fi
-        node "${{ github.action_path }}/dist/index.js" gen "${ARGS[@]}"
+        discord-docs gen "${ARGS[@]}"
 
     - name: Commit and push generated docs
       shell: bash
+      env:
+        OUTPUT_FOLDER: ${{ inputs.output-folder }}
       run: |
         git config --local user.email "41898282+github-actions[bot]@https://github.com"
         git config --local user.name "github-actions[bot]"
-        git add "${{ inputs.output-folder }}/"
-        git diff --quiet && git diff --staged --quiet || (git commit -m "Update Discord documentation [skip ci]" && git push)
+        git add "$OUTPUT_FOLDER/"
+        if ! git diff --staged --quiet; then
+          git commit -m "Update Discord documentation [skip ci]"
+          git push
+        fi
