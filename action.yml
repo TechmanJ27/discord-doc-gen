@@ -18,6 +18,9 @@ inputs:
   embed-link:
     description: 'If set to a link, will generate a custom embed'
     required: false
+  guild-id:
+    description: 'Optionally, a guild the bot is scoped to, if applicable'
+    required: false
 
 runs:
   using: 'composite'
@@ -30,8 +33,8 @@ runs:
     - name: Install and run Discord Doc Gen
       shell: bash
       run: |
-        npm --prefix "${{ github.action_path }}" install --omit=dev
-        node "${{ github.action_path }}/dist/index.js" gen -c="${{ inputs.bot-id }}" -t="${{ inputs.bot-token }}" -f="${{ inputs.output-folder }}" -e="${{ inputs.embed-link }}"
+        npm i discord-doc-gen
+        discord-docs gen "${{ inputs.output-folder }}" -c="${{ inputs.bot-id }}" -t="${{ inputs.bot-token }}" -e="${{ inputs.embed-link }}" -g="${{ inputs.guild-id }}"
 
     - name: Commit and push generated docs
       shell: bash
