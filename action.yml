@@ -29,9 +29,18 @@ runs:
 
     - name: Install and run Discord Doc Gen
       shell: bash
+      env:
+        BOT_ID: ${{ inputs.bot-id }}
+        BOT_TOKEN: ${{ inputs.bot-token }}
+        OUTPUT_FOLDER: ${{ inputs.output-folder }}
+        EMBED_LINK: ${{ inputs.embed-link }}
       run: |
-        npm --prefix "${{ github.action_path }}" install --omit=dev
-        node "${{ github.action_path }}/dist/index.js" gen -c="${{ inputs.bot-id }}" -t="${{ inputs.bot-token }}" -f="${{ inputs.output-folder }}" -e="${{ inputs.embed-link }}"
+        npm --prefix "${{ github.action_path }}" ci --omit=dev
+        ARGS=(-c="$BOT_ID" -t="$BOT_TOKEN" -f="$OUTPUT_FOLDER")
+        if [ -n "$EMBED_LINK" ]; then
+          ARGS+=(-e="$EMBED_LINK")
+        fi
+        node "${{ github.action_path }}/dist/index.js" gen "${ARGS[@]}"
 
     - name: Commit and push generated docs
       shell: bash
