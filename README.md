@@ -1,3 +1,5 @@
+[![npm version](https://img.shields.io/npm/v/discord-doc-gen?style=flat-square&logo=npm&logoColor=%23CB3837&color=%23CB3837)](https://www.npmjs.com/package/discord-doc-gen)
+
 # Discord Doc Gen (`discord-doc-gen`)
 
 A zero-config CLI tool and GitHub Action to dynamically generate static HTML documentation for your Discord bot's registered slash commands directly from the Discord API. Works with bots built in **discord.js**, **discord.py**, **Eris**, or any other framework.
