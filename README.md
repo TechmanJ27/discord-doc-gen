@@ -1,11 +1,11 @@
-[![npm version](https://img.shields.io/npm/v/discord-doc-gen?style=flat-square&logo=npm&logoColor=%23CB3837&color=%23CB3837&leftColor=fff)](https://www.npmjs.com/package/discord-doc-gen)
+[![npm version](https://img.shields.io/npm/v/discord-doc-gen?style=flat-square&logo=npm&logoColor=%23CB3837&color=%23CB3837&labelColor=fff)](https://www.npmjs.com/package/discord-doc-gen)
 
 # Discord Doc Gen (`discord-doc-gen`)
 
 A zero-config CLI tool and GitHub Action to dynamically generate static HTML documentation for your Discord bot's registered slash commands directly from the Discord API. Works with bots built in **discord.js**, **discord.py**, **Eris**, or any other framework.
 
 ## Features
-- **API-Driven Architecture:** Powered by the official Discord API, fetching live global slash command using your bot token and application ID.
+- **API-Driven Architecture:** Powered by the official Discord API, fetching live global slash commands using your bot token and application ID.
 - **Built-In Production-Ready Styles:** Default styles created with Tailwind CSS allow you to jump straight to production, without writing a single line of CSS yourself.
 - **Customizable Styles:** Drop in your own CSS through the command line to style the site however you wish
 - **CI/CD Pipeline:** A ready-to-use GitHub workflow to automate your documentation upon each new release.
