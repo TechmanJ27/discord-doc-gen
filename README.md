@@ -1,4 +1,4 @@
-[![npm version](https://img.shields.io/npm/v/discord-doc-gen?style=flat-square&logo=npm&logoColor=%23CB3837&color=%23CB3837)](https://www.npmjs.com/package/discord-doc-gen)
+[![npm version](https://img.shields.io/npm/v/discord-doc-gen?style=flat-square&logo=npm&logoColor=%23CB3837&color=%23CB3837&leftColor=%fff)](https://www.npmjs.com/package/discord-doc-gen)
 
 # Discord Doc Gen (`discord-doc-gen`)
 
